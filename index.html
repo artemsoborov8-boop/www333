@@ -1,0 +1,333 @@
+ <!DOCTYPE html>
+
+<html lang="ru">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <title>3D Print Studio - Заказы</title>
+
+    <style>
+
+        body { font-family: 'Segoe UI', sans-serif; margin: 0; background: #f0f2f5; }
+
+
+        header { background: #2c3e50; color: white; padding: 15px 5%;
+
+display: flex; justify-content: space-between; align-items: center;
+
+position: sticky; top: 0; z-index: 100; }
+
+        .container { max-width: 900px; margin: 20px auto; padding: 20px; }
+
+        
+
+        /* Галерея */
+
+        .examples { background: white; padding: 20px; border-radius: 12px; margin-bottom: 30px; }
+
+        .example-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 15px; }
+
+        .example-img { width: 100%; border-radius: 8px; border: 1px solid #ddd; }
+
+
+        /* Форма заказа */
+
+        .order-form { background: white; padding: 25px; border-radius: 12px; box-shadow: 0 4px 10px rgba(0,0,0,0.05); }
+
+
+        textarea { width: 100%; height: 100px; padding: 10px; margin:
+
+10px 0; border: 1px solid #ccc; border-radius: 8px; resize: none;
+
+box-sizing: border-box; }
+
+        
+
+        /* Кнопки */
+
+
+        .btn { padding: 12px 20px; border: none; border-radius: 8px;
+
+cursor: pointer; font-weight: bold; width: 100%; margin-top: 10px; }
+
+        .btn-pay { background: #f39c12; color: white; }
+
+        .btn-accept { background: #27ae60; color: white; width: auto; margin-right: 10px; }
+
+        .btn-reject { background: #e74c3c; color: white; width: auto; }
+
+
+        /* Состояния страниц */
+
+        .page { display: none; }
+
+        .active { display: block; }
+
+        
+
+        .order-card { background: #f9f9f9; border: 1px solid #ddd; padding: 15px; border-radius: 10px; margin-bottom: 15px; }
+
+
+        .kaspi-info { background: #ffeaa7; padding: 15px;
+
+border-radius: 8px; border: 2px solid #fab1a0; margin-top: 15px;
+
+display: none; }
+
+    </style>
+
+</head>
+
+<body>
+
+
+<header>
+
+    <h2 onclick="showPage('client-page')" style="cursor:pointer">3D STUDIO</h2>
+
+
+    <button onclick="showPage('admin-auth')" style="background:none;
+
+border:1px solid white; color:white; padding:5px 15px;
+
+border-radius:5px; cursor:pointer;">Вход Оператора</button>
+
+</header>
+
+
+<div class="container">
+
+
+    <div id="client-page" class="page active">
+
+        <div class="examples">
+
+            <h3>Примеры наших работ</h3>
+
+            <div class="example-grid">
+
+                <div>
+
+                    <img src="images.jpeg" alt="Трицератопс" class="example-img">
+
+                    <p style="text-align:center; font-size:14px;">Шарнирные модели</p>
+
+                </div>
+
+            </div>
+
+        </div>
+
+
+        <div class="order-form">
+
+            <h3>Оставить заявку на 3D печать</h3>
+
+            <p>Опишите, что вы хотите (размер, цвет, название модели):</p>
+
+
+            <textarea id="orderDescription" placeholder="Например:
+
+Хочу красного трицератопса как на фото, размер
+
+15см..."></textarea>
+
+            <button class="btn btn-pay" onclick="sendOrder()">Отправить заказ оператору</button>
+
+            
+
+            <div id="paymentStatus" class="kaspi-info">
+
+                <strong>Ваш заказ принят!</strong><br>
+
+                Цена: <span id="finalPrice">...</span> ₸<br>
+
+                Оплата через Kaspi (Перевод): <br>
+
+                <b>+7 708 970 32 65</b>
+
+            </div>
+
+        </div>
+
+    </div>
+
+
+    <div id="admin-auth" class="page">
+
+        <div style="background:white; padding:30px; border-radius:12px; text-align:center;">
+
+            <h3>Доступ оператора</h3>
+
+
+            <input type="text" id="adminPhone" placeholder="Номер
+
+телефона" style="width:100%; padding:10px; margin-bottom:10px;">
+
+            <button class="btn btn-pay" onclick="loginAdmin()">Войти</button>
+
+        </div>
+
+    </div>
+
+
+    <div id="admin-panel" class="page">
+
+        <h3>Новые заявки от клиентов</h3>
+
+        <div id="adminOrdersList">
+
+            <p>Заявок пока нет...</p>
+
+        </div>
+
+        <button onclick="location.reload()" style="margin-top:20px;">Выйти</button>
+
+    </div>
+
+
+</div>
+
+
+<script>
+
+    let currentOrder = null;
+
+
+    function showPage(pageId) {
+
+        document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+
+        document.getElementById(pageId).classList.add('active');
+
+    }
+
+
+    // 1. Клиент отправляет описание
+
+    function sendOrder() {
+
+        const desc = document.getElementById('orderDescription').value;
+
+        if(desc.length < 5) {
+
+            alert("Пожалуйста, опишите заказ подробнее.");
+
+            return;
+
+        }
+
+        currentOrder = { description: desc, status: 'waiting' };
+
+        alert("Заказ отправлен! Ожидайте оценки оператора.");
+
+        updateAdminPanel();
+
+        document.getElementById('orderDescription').value = "";
+
+    }
+
+
+    // 2. Оператор заходит
+
+    function loginAdmin() {
+
+        const phone = document.getElementById('adminPhone').value;
+
+        if(phone === "7089703265") {
+
+            showPage('admin-panel');
+
+            updateAdminPanel();
+
+        } else {
+
+            alert("Доступ запрещен!");
+
+        }
+
+    }
+
+
+    // 3. Логика управления заказом в панели оператора
+
+    function updateAdminPanel() {
+
+        const list = document.getElementById('adminOrdersList');
+
+        if(!currentOrder) return;
+
+
+        list.innerHTML = `
+
+            <div class="order-card">
+
+                <p><strong>Описание:</strong> ${currentOrder.description}</p>
+
+                <div id="action-area">
+
+
+                    <input type="number" id="priceInput"
+
+placeholder="Введите цену (₸)" style="width:150px; padding:8px;">
+
+                    <button class="btn-accept" onclick="acceptOrder()">Принять и дать цену</button>
+
+                    <button class="btn-reject" onclick="rejectOrder()">Отклонить</button>
+
+                </div>
+
+            </div>
+
+        `;
+
+    }
+
+
+    function acceptOrder() {
+
+        const price = document.getElementById('priceInput').value;
+
+        if(!price) { alert("Введите цену!"); return; }
+
+        
+
+        currentOrder.price = price;
+
+        currentOrder.status = 'accepted';
+
+        
+
+        alert("Заказ принят! Цена отправлена клиенту.");
+
+        
+
+        // Показываем клиенту инфо об оплате (в реальном приложении это через БД)
+
+        document.getElementById('paymentStatus').style.display = 'block';
+
+        document.getElementById('finalPrice').innerText = price;
+
+        showPage('client-page');
+
+    }
+
+
+    function rejectOrder() {
+
+        currentOrder = null;
+
+        alert("Заказ отклонен.");
+
+        location.reload();
+
+    }
+
+</script>
+
+
+</body>
+
+</html>
